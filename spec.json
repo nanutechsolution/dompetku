@@ -1,0 +1,398 @@
+{
+  "about": {
+    "description": "DompetKu adalah aplikasi pencatat keuangan pribadi dan UMKM: uang ditempatkan pada beberapa kantong (tunai, rekening bank, e-wallet), setiap pemasukan/pengeluaran dicatat per kategori, dan anggaran bulanan dibandingkan otomatis terhadap realisasinya.",
+    "background": "Banyak orang dan warung mencampur uang tunai, transfer, dan e-wallet sehingga saldo hanya diketahui dengan menghitung manual dan anggaran bocor tanpa terasa. DompetKu memberi setiap tempat uangnya satu kantong bersaldo terhitung, seluruh arus masuk-keluar berkategori, dan perbandingan anggaran vs realisasi bulanan dengan indikator warna sehingga keterbatasan dana terlihat sebelum habis.",
+    "target": "Individu pekerja dan keluarga, freelancer, serta pemilik UMKM yang membutuhkan kontrol arus kas sederhana.",
+    "features": [
+      "Banyak kantong uang: tunai, bank, dan e-wallet — saldo tiap kantong terhitung otomatis dari saldo awal ditambah pemasukan dikurangi pengeluaran.",
+      "Transaksi pemasukan dan pengeluaran berkategori (makanan, transportasi, operasional toko, gaji, dan sebagainya) dengan tanggal dan keterangan.",
+      "Anggaran bulanan per kategori pengeluaran dengan realisasi otomatis, sisa anggaran, dan indikator terpakai berwarna (hijau < 75%, kuning ≥ 75%, merah ≥ 100%).",
+      "Dashboard keuangan: total saldo semua kantong, pemasukan dan pengeluaran bulan berjalan, sisa bulan ini, serta daftar transaksi terakhir.",
+      "Laporan keuangan siap cetak: saldo per kantong, anggaran vs realisasi, dan pengeluaran terbesar per kategori.",
+      "Seluruh nominal tampil terformat Rupiah dan hanya dapat diakses setelah login."
+    ],
+    "workflows": [
+      [
+        "Mencatat pengeluaran",
+        "Buka menu Transaksi, klik Tambah Transaksi, pilih kantong, kategori, tanggal, keterangan, jumlah, dan jenis Pengeluaran, lalu Simpan. Saldo kantong dan dashboard langsung berubah."
+      ],
+      [
+        "Membuat anggaran bulan ini",
+        "Buka menu Anggaran, klik Tambah Anggaran, pilih kategori pengeluaran, isi bulan (YYYY-MM) dan batas, lalu Simpan. Realisasi akan terisi otomatis dari transaksi berkategori sama."
+      ],
+      [
+        "Memeriksa sisa anggaran",
+        "Buka menu Laporan dan lihat baris kategori pada tabel Anggaran vs Realisasi: sisa dan persentase terpakai menunjukkan posisi anggaran sebelum bulan berakhir."
+      ]
+    ],
+    "limitations": "Saldo adalah hasil penjumlahan catatan (bukan rekonsiliasi otomatis dengan bank/e-wallet). Transfer antar-kantong dicatat sebagai dua transaksi (pengeluaran di kantong asal dan pemasukan di kantong tujuan berkategori Transfer) agar saldo tetap akurat."
+  },
+  "app": {
+    "name": "DompetKu",
+    "tagline": "Keuangan pribadi & UMKM: kantong, transaksi, anggaran",
+    "accent": "#b45309",
+    "accent2": "#7c2d12",
+    "roles": {
+      "admin": "Pemilik",
+      "anggota": "Anggota Keluarga"
+    }
+  },
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "name": "Pemilik Dompet",
+      "role": "admin"
+    },
+    {
+      "username": "staff",
+      "password": "staff123",
+      "name": "Anggota Keluarga",
+      "role": "anggota"
+    }
+  ],
+  "menu_extra": [],
+  "entities": {
+    "kantong": {
+      "label": "Kantong Uang",
+      "singular": "Kantong",
+      "table": "kantong",
+      "desc": "Tempat uang: dompet tunai, rekening, atau e-wallet.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "tipe",
+        "saldo_awal"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Kantong",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "tipe",
+          "label": "Jenis Kantong",
+          "type": "options",
+          "options": [
+            [
+              "Tunai",
+              "Tunai"
+            ],
+            [
+              "Bank",
+              "Bank"
+            ],
+            [
+              "E-wallet",
+              "E-wallet"
+            ]
+          ],
+          "default": "Tunai",
+          "required": true
+        },
+        {
+          "name": "saldo_awal",
+          "label": "Saldo Awal (Rp)",
+          "type": "money",
+          "required": true
+        }
+      ]
+    },
+    "kategori_transaksi": {
+      "label": "Kategori",
+      "singular": "Kategori",
+      "table": "kategori_transaksi",
+      "desc": "Pengelompokan pemasukan dan pengeluaran.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "jenis"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Kategori",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "jenis",
+          "label": "Jenis",
+          "type": "options",
+          "options": [
+            [
+              "Pemasukan",
+              "Pemasukan"
+            ],
+            [
+              "Pengeluaran",
+              "Pengeluaran"
+            ]
+          ],
+          "required": true
+        }
+      ]
+    },
+    "transaksi": {
+      "label": "Transaksi",
+      "singular": "Transaksi",
+      "table": "transaksi",
+      "desc": "Catatan arus uang masuk dan keluar.",
+      "search": [
+        "keterangan"
+      ],
+      "columns": [
+        "tanggal",
+        "keterangan",
+        "kategori_id",
+        "kantong_id",
+        "jumlah",
+        "jenis"
+      ],
+      "fields": [
+        {
+          "name": "kantong_id",
+          "label": "Kantong",
+          "type": "ref",
+          "ref": "kantong",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "kategori_id",
+          "label": "Kategori",
+          "type": "ref",
+          "ref": "kategori_transaksi",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "tanggal",
+          "label": "Tanggal",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "keterangan",
+          "label": "Keterangan",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "jumlah",
+          "label": "Jumlah (Rp)",
+          "type": "money",
+          "required": true
+        },
+        {
+          "name": "jenis",
+          "label": "Jenis Transaksi",
+          "type": "options",
+          "options": [
+            [
+              "Pemasukan",
+              "Pemasukan"
+            ],
+            [
+              "Pengeluaran",
+              "Pengeluaran"
+            ]
+          ],
+          "default": "Pengeluaran",
+          "required": true
+        }
+      ]
+    },
+    "anggaran": {
+      "label": "Anggaran",
+      "singular": "Anggaran",
+      "table": "anggaran",
+      "desc": "Batas pengeluaran bulanan per kategori (format bulan YYYY-MM).",
+      "search": [
+        "bulan"
+      ],
+      "columns": [
+        "kategori_id",
+        "bulan",
+        "batas",
+        "keterangan"
+      ],
+      "fields": [
+        {
+          "name": "kategori_id",
+          "label": "Kategori Pengeluaran",
+          "type": "ref",
+          "ref": "kategori_transaksi",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "bulan",
+          "label": "Bulan (YYYY-MM)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "batas",
+          "label": "Batas Anggaran (Rp)",
+          "type": "money",
+          "required": true
+        },
+        {
+          "name": "keterangan",
+          "label": "Catatan",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "seed": {
+    "kantong": [
+      {
+        "nama": "Dompet Tunai",
+        "tipe": "Tunai",
+        "saldo_awal": 750000
+      },
+      {
+        "nama": "Rekening BCA",
+        "tipe": "Bank",
+        "saldo_awal": 7500000
+      },
+      {
+        "nama": "OVO",
+        "tipe": "E-wallet",
+        "saldo_awal": 350000
+      }
+    ],
+    "kategori_transaksi": [
+      {
+        "nama": "Gaji",
+        "jenis": "Pemasukan"
+      },
+      {
+        "nama": "Penjualan Toko",
+        "jenis": "Pemasukan"
+      },
+      {
+        "nama": "Makanan & Minuman",
+        "jenis": "Pengeluaran"
+      },
+      {
+        "nama": "Transportasi",
+        "jenis": "Pengeluaran"
+      },
+      {
+        "nama": "Belanja Toko",
+        "jenis": "Pengeluaran"
+      },
+      {
+        "nama": "Tagihan & Utilitas",
+        "jenis": "Pengeluaran"
+      }
+    ],
+    "transaksi": [
+      {
+        "kantong_id": 2,
+        "kategori_id": 1,
+        "tanggal": "2026-12-01",
+        "keterangan": "Gaji bulan Desember",
+        "jumlah": 6000000,
+        "jenis": "Pemasukan"
+      },
+      {
+        "kantong_id": 3,
+        "kategori_id": 2,
+        "tanggal": "2026-12-05",
+        "keterangan": "Penjualan akhir pekan",
+        "jumlah": 850000,
+        "jenis": "Pemasukan"
+      },
+      {
+        "kantong_id": 1,
+        "kategori_id": 3,
+        "tanggal": "2026-12-03",
+        "keterangan": "Belanja dapur mingguan",
+        "jumlah": 320000,
+        "jenis": "Pengeluaran"
+      },
+      {
+        "kantong_id": 1,
+        "kategori_id": 4,
+        "tanggal": "2026-12-06",
+        "keterangan": "Bensin motor",
+        "jumlah": 50000,
+        "jenis": "Pengeluaran"
+      },
+      {
+        "kantong_id": 2,
+        "kategori_id": 5,
+        "tanggal": "2026-12-08",
+        "keterangan": "Stok sembako toko",
+        "jumlah": 1250000,
+        "jenis": "Pengeluaran"
+      },
+      {
+        "kantong_id": 3,
+        "kategori_id": 6,
+        "tanggal": "2026-12-10",
+        "keterangan": "Tagihan listrik",
+        "jumlah": 210000,
+        "jenis": "Pengeluaran"
+      },
+      {
+        "kantong_id": 1,
+        "kategori_id": 3,
+        "tanggal": "2026-12-11",
+        "keterangan": "Makan siang keluarga",
+        "jumlah": 135000,
+        "jenis": "Pengeluaran"
+      }
+    ],
+    "anggaran": [
+      {
+        "kategori_id": 3,
+        "bulan": "2026-12",
+        "batas": 1500000,
+        "keterangan": "Makan keluarga satu bulan"
+      },
+      {
+        "kategori_id": 4,
+        "bulan": "2026-12",
+        "batas": 400000,
+        "keterangan": "BBM dan parkir"
+      },
+      {
+        "kategori_id": 5,
+        "bulan": "2026-12",
+        "batas": 3000000,
+        "keterangan": "Kulakan toko"
+      },
+      {
+        "kategori_id": 6,
+        "bulan": "2026-12",
+        "batas": 600000,
+        "keterangan": "Listrik, air, internet"
+      }
+    ]
+  },
+  "test_config": {
+    "app_name": "DompetKu",
+    "entity": {
+      "key": "transaksi",
+      "text_field": "keterangan",
+      "create_fields": {
+        "kantong_id": "1",
+        "kategori_id": "3",
+        "tanggal": "2026-12-12",
+        "jumlah": "25000",
+        "jenis": "Pengeluaran"
+      }
+    }
+  }
+}

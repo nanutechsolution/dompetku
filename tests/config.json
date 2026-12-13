@@ -1,0 +1,14 @@
+{
+  "app_name": "DompetKu",
+  "entity": {
+    "key": "transaksi",
+    "text_field": "keterangan",
+    "create_fields": {
+      "kantong_id": "1",
+      "kategori_id": "3",
+      "tanggal": "2026-12-12",
+      "jumlah": "25000",
+      "jenis": "Pengeluaran"
+    }
+  }
+}
